@@ -1,0 +1,1857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Credit Token Management System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-red: #ff4757;
+            --dark-red: #ff3838;
+            --light-red: #ff6b81;
+            --dark-bg: #0f172a;
+            --darker-bg: #0c1427;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --card-hover: rgba(51, 65, 85, 0.8);
+            --text-light: #f8fafc;
+            --text-muted: #94a3b8;
+            --text-dark: #475569;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            --border-radius: 16px;
+            --border-radius-sm: 10px;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            --shadow-light: 0 5px 20px rgba(0, 0, 0, 0.2);
+            --gradient-red: linear-gradient(135deg, #ff4757, #ff3838);
+            --gradient-dark: linear-gradient(135deg, rgba(30, 41, 59, 0.8), rgba(15, 23, 42, 0.8));
+            --glassy-bg: rgba(255, 255, 255, 0.05);
+            --glassy-border: rgba(255, 255, 255, 0.1);
+            --glassy-highlight: rgba(255, 255, 255, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(255, 71, 87, 0.15) 0%, transparent 25%),
+                radial-gradient(circle at 90% 80%, rgba(59, 130, 246, 0.15) 0%, transparent 25%);
+            color: var(--text-light);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            line-height: 1.6;
+            backdrop-filter: blur(10px);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1300px;
+            margin: 0 auto;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 25px;
+            position: relative;
+        }
+
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px;
+            height: 4px;
+            background: var(--gradient-red);
+            border-radius: 2px;
+            box-shadow: 0 0 20px rgba(255, 71, 87, 0.5);
+        }
+
+        .header h1 {
+            color: var(--text-light);
+            margin-bottom: 15px;
+            font-size: 3.2rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, #ff4757, #ff6b81, #ff4757);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: shimmer 3s linear infinite;
+            display: inline-block;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto;
+            background: var(--glassy-bg);
+            backdrop-filter: blur(10px);
+            padding: 15px 25px;
+            border-radius: var(--border-radius);
+            border: 1px solid var(--glassy-border);
+            box-shadow: var(--shadow-light);
+        }
+
+        .card {
+            background: var(--glassy-bg);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-radius: var(--border-radius);
+            box-shadow: 
+                var(--shadow),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.2);
+            padding: 35px;
+            margin-bottom: 35px;
+            border: 1px solid var(--glassy-border);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, transparent 100%);
+            pointer-events: none;
+        }
+
+        .card:hover {
+            transform: translateY(-8px) scale(1.005);
+            box-shadow: 
+                0 20px 40px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.15),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.3);
+            border-color: rgba(255, 71, 87, 0.3);
+        }
+
+        .card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--gradient-red);
+            border-radius: 4px 0 0 4px;
+        }
+
+        /* Centered login container */
+        .login-container {
+            max-width: 500px;
+            width: 100%;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Centered login card */
+        .login-card {
+            background: var(--glassy-bg);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-radius: var(--border-radius);
+            box-shadow: 
+                var(--shadow),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.2);
+            padding: 40px;
+            border: 1px solid var(--glassy-border);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.1);
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+        }
+
+        .login-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, transparent 100%);
+            pointer-events: none;
+        }
+
+        .login-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--gradient-red);
+            border-radius: 4px 0 0 4px;
+        }
+
+        .dashboard-container {
+            width: 100%;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .form-group {
+            margin-bottom: 28px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            color: var(--text-light);
+            font-weight: 600;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            text-align: left;
+        }
+
+        .input-with-icon {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            z-index: 1;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 18px 20px 18px 55px;
+            background: rgba(15, 23, 42, 0.4);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glassy-border);
+            border-radius: var(--border-radius-sm);
+            color: var(--text-light);
+            font-size: 16px;
+            transition: all 0.3s;
+            position: relative;
+            z-index: 2;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary-red);
+            box-shadow: 
+                0 0 0 3px rgba(255, 71, 87, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            background: rgba(15, 23, 42, 0.6);
+            transform: translateY(-2px);
+        }
+
+        button {
+            background: var(--gradient-red);
+            color: white;
+            border: none;
+            padding: 18px 32px;
+            border-radius: var(--border-radius-sm);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            letter-spacing: 0.5px;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+            z-index: -1;
+        }
+
+        button:hover::before {
+            left: 100%;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 
+                0 10px 25px rgba(255, 71, 87, 0.3),
+                0 0 30px rgba(255, 71, 87, 0.2);
+        }
+
+        button:active {
+            transform: translateY(-1px);
+        }
+
+        button:disabled {
+            background: linear-gradient(135deg, #475569, #64748b);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+            opacity: 0.6;
+        }
+
+        button:disabled::before {
+            display: none;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, rgba(71, 85, 105, 0.8), rgba(100, 116, 139, 0.8));
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 
+                0 10px 25px rgba(100, 116, 139, 0.3),
+                0 0 30px rgba(100, 116, 139, 0.2);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success), #0da271);
+        }
+
+        .btn-success:hover {
+            box-shadow: 
+                0 10px 25px rgba(16, 185, 129, 0.3),
+                0 0 30px rgba(16, 185, 129, 0.2);
+        }
+
+        .btn-small {
+            padding: 10px 20px;
+            font-size: 14px;
+            width: auto;
+            border-radius: 8px;
+        }
+
+        .flex-row {
+            display: flex;
+            gap: 25px;
+        }
+
+        .flex-row button {
+            flex: 1;
+        }
+
+        .user-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            padding: 30px;
+            background: var(--glassy-bg);
+            backdrop-filter: blur(20px);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--glassy-border);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .user-info::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent, rgba(255, 71, 87, 0.05), transparent);
+            pointer-events: none;
+        }
+
+        .user-info h3 {
+            color: var(--text-light);
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+        }
+
+        .user-info p {
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        .credit-token-display {
+            font-size: 3.5rem;
+            font-weight: 900;
+            background: linear-gradient(90deg, #ff4757, #ff6b81, #ff4757);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: shimmer 3s linear infinite;
+            line-height: 1;
+            text-shadow: 0 0 30px rgba(255, 71, 87, 0.5);
+        }
+
+        .credit-token-label {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin-top: 25px;
+            border-radius: var(--border-radius-sm);
+            background: var(--glassy-bg);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glassy-border);
+            box-shadow: 
+                inset 0 1px 0 rgba(255, 255, 255, 0.05),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.2);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th, td {
+            padding: 22px 25px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        th {
+            background: rgba(15, 23, 42, 0.4);
+            color: var(--text-light);
+            font-weight: 700;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            backdrop-filter: blur(10px);
+        }
+
+        tr {
+            transition: all 0.3s;
+        }
+
+        tr:hover {
+            background: rgba(255, 255, 255, 0.03);
+            transform: scale(1.002);
+        }
+
+        /* Glassy Status Badges */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 8px 18px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            gap: 8px;
+            backdrop-filter: blur(10px);
+            border: 1px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .status-active {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(16, 185, 129, 0.1));
+            color: #10b981;
+            border-color: rgba(16, 185, 129, 0.3);
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.1);
+        }
+
+        .status-expired {
+            background: linear-gradient(135deg, rgba(255, 71, 87, 0.2), rgba(255, 71, 87, 0.1));
+            color: #ff4757;
+            border-color: rgba(255, 71, 87, 0.3);
+            box-shadow: 0 0 20px rgba(255, 71, 87, 0.1);
+        }
+
+        /* Enhanced UID Display */
+        .uid-display {
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 1.1rem;
+            font-weight: 600;
+            padding: 12px 20px;
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.4), rgba(15, 23, 42, 0.6));
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 
+                0 4px 15px rgba(0, 0, 0, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            display: inline-block;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .uid-display::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .uid-display:hover::before {
+            left: 100%;
+        }
+
+        .uid-display:hover {
+            transform: translateY(-2px);
+            box-shadow: 
+                0 8px 25px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 71, 87, 0.3);
+        }
+
+        .admin-controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .logout-btn {
+            width: auto;
+            padding: 14px 28px;
+            background: linear-gradient(135deg, rgba(71, 85, 105, 0.8), rgba(100, 116, 139, 0.8));
+            backdrop-filter: blur(10px);
+            border-radius: 50px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logout-btn:hover {
+            background: linear-gradient(135deg, rgba(100, 116, 139, 0.9), rgba(148, 163, 184, 0.9));
+        }
+
+        /* Glassy Messages */
+        .message {
+            padding: 20px 25px;
+            border-radius: var(--border-radius-sm);
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            animation: slideIn 0.3s ease-out;
+            backdrop-filter: blur(10px);
+            border: 1px solid transparent;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-15px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .message-success {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(16, 185, 129, 0.05));
+            color: #10b981;
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+
+        .message-error {
+            background: linear-gradient(135deg, rgba(255, 71, 87, 0.15), rgba(255, 71, 87, 0.05));
+            color: #ff4757;
+            border-color: rgba(255, 71, 87, 0.3);
+        }
+
+        .message-info {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(59, 130, 246, 0.05));
+            color: #3b82f6;
+            border-color: rgba(59, 130, 246, 0.3);
+        }
+
+        .message-warning {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.15), rgba(245, 158, 11, 0.05));
+            color: #f59e0b;
+            border-color: rgba(245, 158, 11, 0.3);
+        }
+
+        .add-uid-form {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .tab-container {
+            display: flex;
+            margin-bottom: 30px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            gap: 5px;
+            background: var(--glassy-bg);
+            backdrop-filter: blur(10px);
+            border-radius: var(--border-radius-sm);
+            padding: 10px;
+        }
+
+        .tab {
+            padding: 18px 35px;
+            cursor: pointer;
+            background: transparent;
+            color: var(--text-muted);
+            border: none;
+            border-radius: var(--border-radius-sm);
+            transition: all 0.3s;
+            font-weight: 600;
+            width: auto;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(5px);
+        }
+
+        .tab::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .tab:hover::before {
+            opacity: 1;
+        }
+
+        .tab:hover {
+            color: var(--text-light);
+            transform: translateY(-2px);
+        }
+
+        .tab.active {
+            color: var(--primary-red);
+            background: rgba(255, 71, 87, 0.1);
+            border: 1px solid rgba(255, 71, 87, 0.2);
+            box-shadow: 0 5px 15px rgba(255, 71, 87, 0.1);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .users-list {
+            margin-top: 30px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        /* Glassy Stats Cards */
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.6), rgba(15, 23, 42, 0.8));
+            backdrop-filter: blur(20px);
+            padding: 30px;
+            border-radius: var(--border-radius);
+            text-align: center;
+            border: 1px solid var(--glassy-border);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: 
+                0 20px 40px rgba(0, 0, 0, 0.4),
+                0 0 30px rgba(255, 71, 87, 0.2);
+            border-color: rgba(255, 71, 87, 0.4);
+        }
+
+        .stat-card h3 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #ff4757, #ff6b81, #ff4757);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: shimmer 3s linear infinite;
+            font-weight: 900;
+        }
+
+        .stat-card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        .icon-circle {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, rgba(255, 71, 87, 0.2), rgba(255, 71, 87, 0.1));
+            color: var(--primary-red);
+            font-size: 1.8rem;
+            border: 1px solid rgba(255, 71, 87, 0.3);
+            box-shadow: 0 0 20px rgba(255, 71, 87, 0.2);
+        }
+
+        /* Glassy UID Table Cells */
+        .uid-cell {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.4), rgba(15, 23, 42, 0.6));
+            backdrop-filter: blur(10px);
+            border-radius: 10px;
+            padding: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-light);
+            display: inline-block;
+            min-width: 180px;
+            text-align: center;
+            transition: all 0.3s;
+            box-shadow: 
+                0 4px 15px rgba(0, 0, 0, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        .uid-cell:hover {
+            transform: translateY(-3px);
+            box-shadow: 
+                0 8px 25px rgba(0, 0, 0, 0.3),
+                0 0 20px rgba(255, 71, 87, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 71, 87, 0.3);
+        }
+
+        /* Centered login page styles */
+        #login-screen .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 80vh;
+        }
+
+        #login-screen .header {
+            margin-bottom: 60px;
+        }
+
+        @media (max-width: 768px) {
+            .flex-row {
+                flex-direction: column;
+            }
+            
+            .admin-controls {
+                grid-template-columns: 1fr;
+            }
+            
+            .user-info {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 25px;
+                padding: 25px;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .header h1 {
+                font-size: 2.4rem;
+            }
+            
+            .tab {
+                padding: 16px 25px;
+                font-size: 0.95rem;
+            }
+            
+            .stats-cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .credit-token-display {
+                font-size: 2.8rem;
+            }
+            
+            .login-card {
+                padding: 30px;
+                margin: 0 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 15px;
+            }
+            
+            .card {
+                padding: 25px;
+            }
+            
+            .stats-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .tab-container {
+                flex-wrap: wrap;
+            }
+            
+            .tab {
+                flex: 1;
+                min-width: 140px;
+                text-align: center;
+                padding: 14px 20px;
+            }
+            
+            .uid-cell {
+                min-width: 140px;
+                font-size: 0.9rem;
+            }
+            
+            .login-card {
+                padding: 25px 20px;
+            }
+            
+            .header p {
+                padding: 12px 20px;
+                font-size: 1.1rem;
+            }
+        }
+
+        /* Enhanced Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 12px;
+            height: 12px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.3);
+            backdrop-filter: blur(10px);
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #ff4757, #ff6b81);
+            border-radius: 10px;
+            border: 2px solid rgba(15, 23, 42, 0.3);
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #ff6b81, #ff4757);
+            box-shadow: 0 0 10px rgba(255, 71, 87, 0.5);
+        }
+
+        /* Floating animation for elements */
+        .float-animation {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .pulse-animation {
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        /* Glassy form inputs */
+        .form-group input, .form-group select, .form-group textarea {
+            background: rgba(15, 23, 42, 0.3);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        /* Glassy action buttons in tables */
+        .action-buttons button {
+            background: linear-gradient(135deg, rgba(71, 85, 105, 0.6), rgba(100, 116, 139, 0.4));
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .action-buttons button:hover {
+            background: linear-gradient(135deg, rgba(100, 116, 139, 0.8), rgba(148, 163, 184, 0.6));
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="login-screen">
+        <div class="container">
+            <div class="header">
+                <h1><i class="fas fa-shield-alt"></i> Credit Token System</h1>
+                <p>Secure token-based access control with advanced management features</p>
+            </div>
+            
+            <div class="login-container">
+                <div class="login-card float-animation">
+                    <div style="text-align: center; margin-bottom: 15px;">
+                        <div class="icon-circle pulse-animation">
+                            <i class="fas fa-lock"></i>
+                        </div>
+                    </div>
+                    
+                    <h2 style="text-align: center; margin-bottom: 30px; color: var(--text-light);">Secure Login</h2>
+                    
+                    <div id="login-message" class="message hidden">
+                        <i class="fas fa-info-circle"></i>
+                        <span></span>
+                    </div>
+                    
+                    <form id="login-form">
+                        <div class="form-group">
+                            <label for="username"><i class="fas fa-user"></i> Username</label>
+                            <div class="input-with-icon">
+                                <i class="fas fa-user input-icon"></i>
+                                <input type="text" id="username" placeholder="Enter username" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="password"><i class="fas fa-key"></i> Password</label>
+                            <div class="input-with-icon">
+                                <i class="fas fa-key input-icon"></i>
+                                <input type="password" id="password" placeholder="Enter password" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="role"><i class="fas fa-user-tag"></i> Login as</label>
+                            <div class="input-with-icon">
+                                <i class="fas fa-user-tag input-icon"></i>
+                                <select id="role">
+                                    <option value="user">User</option>
+                                    <option value="admin">Admin</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="pulse-animation">
+                            <i class="fas fa-sign-in-alt"></i>
+                            Login
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Dashboard -->
+    <div id="user-dashboard" class="dashboard-container hidden">
+        <div class="container">
+            <div class="user-info">
+                <div>
+                    <h3 id="user-greeting">Welcome, User</h3>
+                    <p><i class="fas fa-user-circle"></i> User Dashboard</p>
+                </div>
+                <div style="text-align: right;">
+                    <div class="credit-token-label"><i class="fas fa-coins"></i> Available Credits</div>
+                    <div class="credit-token-display" id="user-credits">0</div>
+                </div>
+            </div>
+            
+            <button class="logout-btn" id="user-logout">
+                <i class="fas fa-sign-out-alt"></i>
+                Logout
+            </button>
+            
+            <div class="stats-cards">
+                <div class="stat-card float-animation">
+                    <div class="icon-circle">
+                        <i class="fas fa-coins"></i>
+                    </div>
+                    <h3 id="available-credits-display">0</h3>
+                    <p>Available Credits</p>
+                </div>
+                <div class="stat-card float-animation" style="animation-delay: 0.2s;">
+                    <div class="icon-circle">
+                        <i class="fas fa-id-card"></i>
+                    </div>
+                    <h3 id="user-uid-count">0</h3>
+                    <p>Your UIDs</p>
+                </div>
+                <div class="stat-card float-animation" style="animation-delay: 0.4s;">
+                    <div class="icon-circle">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <h3 id="user-active-uids">0</h3>
+                    <p>Active UIDs</p>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2 style="margin-bottom: 20px; color: var(--text-light); display: flex; align-items: center; gap: 12px;">
+                    <i class="fas fa-plus-circle"></i> Add New UID
+                </h2>
+                <p style="color: var(--text-muted); margin-bottom: 25px; display: flex; align-items: center; gap: 10px;">
+                    <i class="fas fa-info-circle"></i>
+                    One credit token is required to add each UID. You have <span id="available-credits-display-2" style="color: var(--primary-red); font-weight: bold; text-shadow: 0 0 10px rgba(255, 71, 87, 0.5);">0</span> credit(s) available.
+                </p>
+                
+                <div id="user-message" class="message hidden">
+                    <i class="fas fa-info-circle"></i>
+                    <span></span>
+                </div>
+                
+                <form id="add-uid-form">
+                    <div class="form-group">
+                        <label for="uid"><i class="fas fa-fingerprint"></i> UID</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-hashtag input-icon"></i>
+                            <input type="text" id="uid" placeholder="Enter UID (e.g., 9897124405)" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="expiry-date"><i class="fas fa-calendar-alt"></i> Expiry Date</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-calendar input-icon"></i>
+                            <input type="date" id="expiry-date" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="comment"><i class="fas fa-comment"></i> Comment</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-edit input-icon"></i>
+                            <textarea id="comment" rows="3" placeholder="Enter comment (e.g., Founder's)"></textarea>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" id="submit-uid-btn" class="pulse-animation">
+                        <i class="fas fa-plus"></i>
+                        Add UID (Uses 1 Credit)
+                    </button>
+                </form>
+            </div>
+            
+            <div class="card">
+                <h2 style="margin-bottom: 20px; color: var(--text-light); display: flex; align-items: center; gap: 12px;">
+                    <i class="fas fa-id-card"></i> Your UIDs
+                </h2>
+                
+                <div class="table-container">
+                    <table id="user-uids-table">
+                        <thead>
+                            <tr>
+                                <th><i class="fas fa-fingerprint"></i> UID</th>
+                                <th><i class="fas fa-calendar-alt"></i> Expiry Date</th>
+                                <th><i class="fas fa-comment"></i> Comment</th>
+                                <th><i class="fas fa-calendar-plus"></i> Added Date</th>
+                                <th><i class="fas fa-circle"></i> Status</th>
+                                <th><i class="fas fa-cogs"></i> Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="user-uids-body">
+                            <!-- UIDs will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="admin-dashboard" class="dashboard-container hidden">
+        <div class="container">
+            <div class="user-info">
+                <div>
+                    <h3 id="admin-greeting">Welcome, Admin</h3>
+                    <p><i class="fas fa-user-shield"></i> Admin Dashboard</p>
+                </div>
+                <button class="logout-btn" id="admin-logout">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Logout
+                </button>
+            </div>
+            
+            <div class="stats-cards">
+                <div class="stat-card float-animation">
+                    <div class="icon-circle">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h3 id="total-users-count">0</h3>
+                    <p>Total Users</p>
+                </div>
+                <div class="stat-card float-animation" style="animation-delay: 0.2s;">
+                    <div class="icon-circle">
+                        <i class="fas fa-id-card"></i>
+                    </div>
+                    <h3 id="total-uids-count">0</h3>
+                    <p>Total UIDs</p>
+                </div>
+                <div class="stat-card float-animation" style="animation-delay: 0.4s;">
+                    <div class="icon-circle">
+                        <i class="fas fa-coins"></i>
+                    </div>
+                    <h3 id="total-credits-count">0</h3>
+                    <p>Total Credits</p>
+                </div>
+                <div class="stat-card float-animation" style="animation-delay: 0.6s;">
+                    <div class="icon-circle">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <h3 id="active-uids-count">0</h3>
+                    <p>Active UIDs</p>
+                </div>
+            </div>
+            
+            <div class="tab-container">
+                <button class="tab active" data-tab="manage-users">
+                    <i class="fas fa-users"></i> Manage Users
+                </button>
+                <button class="tab" data-tab="manage-uids">
+                    <i class="fas fa-id-card"></i> Manage UIDs
+                </button>
+            </div>
+            
+            <!-- Manage Users Tab -->
+            <div id="manage-users" class="tab-content active">
+                <div class="card">
+                    <h2 style="margin-bottom: 20px; color: var(--text-light); display: flex; align-items: center; gap: 12px;">
+                        <i class="fas fa-user-plus"></i> Create New User
+                    </h2>
+                    
+                    <div id="admin-message" class="message hidden">
+                        <i class="fas fa-info-circle"></i>
+                        <span></span>
+                    </div>
+                    
+                    <form id="create-user-form">
+                        <div class="flex-row">
+                            <div class="form-group" style="flex: 1;">
+                                <label for="new-username"><i class="fas fa-user"></i> Username</label>
+                                <div class="input-with-icon">
+                                    <i class="fas fa-user input-icon"></i>
+                                    <input type="text" id="new-username" placeholder="Enter username" required>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group" style="flex: 1;">
+                                <label for="new-password"><i class="fas fa-key"></i> Password</label>
+                                <div class="input-with-icon">
+                                    <i class="fas fa-key input-icon"></i>
+                                    <input type="password" id="new-password" placeholder="Enter password" required>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="initial-credits"><i class="fas fa-coins"></i> Initial Credit Tokens</label>
+                            <div class="input-with-icon">
+                                <i class="fas fa-coins input-icon"></i>
+                                <input type="number" id="initial-credits" placeholder="Enter initial credits" min="0" value="5" required>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn-success pulse-animation">
+                            <i class="fas fa-user-plus"></i>
+                            Create User
+                        </button>
+                    </form>
+                </div>
+                
+                <div class="card users-list">
+                    <h2 style="margin-bottom: 20px; color: var(--text-light); display: flex; align-items: center; gap: 12px;">
+                        <i class="fas fa-users-cog"></i> All Users
+                    </h2>
+                    
+                    <div class="table-container">
+                        <table id="users-table">
+                            <thead>
+                                <tr>
+                                    <th><i class="fas fa-user"></i> Username</th>
+                                    <th><i class="fas fa-coins"></i> Credit Tokens</th>
+                                    <th><i class="fas fa-user-tag"></i> Role</th>
+                                    <th><i class="fas fa-cogs"></i> Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="users-table-body">
+                                <!-- Users will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Manage UIDs Tab -->
+            <div id="manage-uids" class="tab-content">
+                <div class="card">
+                    <h2 style="margin-bottom: 20px; color: var(--text-light); display: flex; align-items: center; gap: 12px;">
+                        <i class="fas fa-id-card-alt"></i> All UIDs
+                    </h2>
+                    <p style="color: var(--text-muted); margin-bottom: 25px; display: flex; align-items: center; gap: 10px;">
+                        <i class="fas fa-info-circle"></i>
+                        View and manage all UIDs in the system.
+                    </p>
+                    
+                    <div id="admin-uids-message" class="message hidden">
+                        <i class="fas fa-info-circle"></i>
+                        <span></span>
+                    </div>
+                    
+                    <div class="table-container">
+                        <table id="all-uids-table">
+                            <thead>
+                                <tr>
+                                    <th><i class="fas fa-fingerprint"></i> UID</th>
+                                    <th><i class="fas fa-calendar-alt"></i> Expiry Date</th>
+                                    <th><i class="fas fa-comment"></i> Comment</th>
+                                    <th><i class="fas fa-calendar-plus"></i> Added Date</th>
+                                    <th><i class="fas fa-user"></i> Added By</th>
+                                    <th><i class="fas fa-circle"></i> Status</th>
+                                    <th><i class="fas fa-cogs"></i> Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="all-uids-body">
+                                <!-- All UIDs will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        const BIN_URL = "https://api.jsonbin.io/v3/b/692b1a1cae596e708f78b697";
+        const MASTER_KEY = "$2a$10$POZEo9iZtXdpMFzdb3U4VejyA1raSNdonk7F.UEj0qfXnVvewpkO6";
+        
+        // Application state
+        let currentUser = null;
+        let allUsers = {};
+        let allUIDs = [];
+        
+        // Demo data - In a real app, this would come from a backend
+        const demoUsers = {
+            "admin": { password: "admin123", credits: 999, role: "admin" },
+            "user1": { password: "password1", credits: 5, role: "user" },
+            "user2": { password: "password2", credits: 3, role: "user" }
+        };
+        
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load data from localStorage or use demo data
+            loadUsersFromStorage();
+            loadUIDsFromJSONBin(); // Load from JSONBin on startup
+            
+            // Set minimum date to today for expiry date
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('expiry-date').min = today;
+            
+            // Event Listeners
+            document.getElementById('login-form').addEventListener('submit', handleLogin);
+            document.getElementById('add-uid-form').addEventListener('submit', handleAddUID);
+            document.getElementById('create-user-form').addEventListener('submit', handleCreateUser);
+            document.getElementById('user-logout').addEventListener('click', handleLogout);
+            document.getElementById('admin-logout').addEventListener('click', handleLogout);
+            
+            // Tab switching for admin dashboard
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    
+                    // Update active tab
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Show corresponding content
+                    document.querySelectorAll('.tab-content').forEach(content => {
+                        content.classList.remove('active');
+                    });
+                    document.getElementById(tabId).classList.add('active');
+                    
+                    // Refresh UIDs table when switching to manage-uids tab
+                    if (tabId === 'manage-uids') {
+                        loadAllUIDsTable();
+                    }
+                });
+            });
+        });
+        
+        // Load users from localStorage or use demo data
+        function loadUsersFromStorage() {
+            const storedUsers = localStorage.getItem('creditSystemUsers');
+            if (storedUsers) {
+                allUsers = JSON.parse(storedUsers);
+            } else {
+                // Initialize with demo users
+                allUsers = demoUsers;
+                saveUsersToStorage();
+            }
+        }
+        
+        // Save users to localStorage
+        function saveUsersToStorage() {
+            localStorage.setItem('creditSystemUsers', JSON.stringify(allUsers));
+        }
+        
+        // Load UIDs from JSONBin
+        async function loadUIDsFromJSONBin() {
+            try {
+                showMessage('login-message', 'Loading UIDs from JSONBin...', 'info');
+                
+                const response = await fetch(BIN_URL + '/latest', {
+                    headers: {
+                        'X-Master-Key': MASTER_KEY
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! Status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                if (data.record && Array.isArray(data.record)) {
+                    allUIDs = data.record;
+                    saveUIDsToStorage();
+                    showMessage('login-message', 'UIDs loaded from JSONBin successfully!', 'success');
+                } else {
+                    // Initialize with sample data if JSONBin is empty
+                    allUIDs = [
+                        {
+                            uid: "9897124405",
+                            expiry_date: "2026-01-02",
+                            comment: "Founder's",
+                            added_date: "2025-12-03",
+                            added_by: "admin"
+                        },
+                        {
+                            uid: "9876543210",
+                            expiry_date: "2025-06-15",
+                            comment: "Test User",
+                            added_date: "2025-01-10",
+                            added_by: "user1"
+                        },
+                        {
+                            uid: "9123456780",
+                            expiry_date: "2025-09-30",
+                            comment: "VIP Client",
+                            added_date: "2025-02-15",
+                            added_by: "admin"
+                        }
+                    ];
+                    saveUIDsToJSONBin(); // Save initial data to JSONBin
+                }
+            } catch (error) {
+                console.error('Error loading from JSONBin:', error);
+                
+                // Fallback to localStorage
+                const storedUIDs = localStorage.getItem('creditSystemUIDs');
+                if (storedUIDs) {
+                    allUIDs = JSON.parse(storedUIDs);
+                    showMessage('login-message', 'Using locally stored UIDs (JSONBin unavailable)', 'warning');
+                } else {
+                    // Initialize with sample data
+                    allUIDs = [
+                        {
+                            uid: "9897124405",
+                            expiry_date: "2026-01-02",
+                            comment: "Founder's",
+                            added_date: "2025-12-03",
+                            added_by: "admin"
+                        }
+                    ];
+                    showMessage('login-message', 'Using default UIDs (JSONBin unavailable)', 'warning');
+                }
+            }
+        }
+        
+        // Save UIDs to localStorage
+        function saveUIDsToStorage() {
+            localStorage.setItem('creditSystemUIDs', JSON.stringify(allUIDs));
+        }
+        
+        // Save UIDs to JSONBin
+        async function saveUIDsToJSONBin() {
+            try {
+                const response = await fetch(BIN_URL, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Master-Key': MASTER_KEY
+                    },
+                    body: JSON.stringify(allUIDs)
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! Status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                console.log('Saved to JSONBin:', data);
+                return true;
+            } catch (error) {
+                console.error('Error saving to JSONBin:', error);
+                return false;
+            }
+        }
+        
+        // Show message function
+        function showMessage(elementId, message, type = 'info') {
+            const messageEl = document.getElementById(elementId);
+            if (messageEl) {
+                messageEl.innerHTML = `<i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i><span>${message}</span>`;
+                messageEl.className = `message message-${type}`;
+                messageEl.classList.remove('hidden');
+                
+                // Auto hide after 5 seconds
+                setTimeout(() => {
+                    messageEl.classList.add('hidden');
+                }, 5000);
+            }
+        }
+        
+        // Handle login
+        function handleLogin(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const role = document.getElementById('role').value;
+            
+            // Check if user exists
+            if (!allUsers[username]) {
+                showMessage('login-message', 'User not found!', 'error');
+                return;
+            }
+            
+            // Check password
+            if (allUsers[username].password !== password) {
+                showMessage('login-message', 'Invalid password!', 'error');
+                return;
+            }
+            
+            // Check role
+            if (allUsers[username].role !== role) {
+                showMessage('login-message', `User is not a ${role}!`, 'error');
+                return;
+            }
+            
+            // Set current user
+            currentUser = {
+                username: username,
+                role: role,
+                credits: allUsers[username].credits
+            };
+            
+            // Hide login, show appropriate dashboard
+            document.getElementById('login-screen').classList.add('hidden');
+            
+            if (role === 'admin') {
+                document.getElementById('admin-dashboard').classList.remove('hidden');
+                document.getElementById('admin-greeting').textContent = `Welcome, ${username}`;
+                loadAdminUsersTable();
+                loadAllUIDsTable();
+                updateAdminStats();
+            } else {
+                document.getElementById('user-dashboard').classList.remove('hidden');
+                document.getElementById('user-greeting').textContent = `Welcome, ${username}`;
+                updateUserCreditsDisplay();
+                loadUserUIDsTable();
+                updateUserStats();
+            }
+            
+            showMessage('login-message', 'Login successful!', 'success');
+        }
+        
+        // Handle logout
+        function handleLogout() {
+            currentUser = null;
+            document.getElementById('login-screen').classList.remove('hidden');
+            document.getElementById('user-dashboard').classList.add('hidden');
+            document.getElementById('admin-dashboard').classList.add('hidden');
+            
+            // Clear forms
+            document.getElementById('login-form').reset();
+            document.getElementById('add-uid-form').reset();
+            document.getElementById('create-user-form').reset();
+        }
+        
+        // Update user credits display
+        function updateUserCreditsDisplay() {
+            if (currentUser) {
+                document.getElementById('user-credits').textContent = currentUser.credits;
+                document.getElementById('available-credits-display').textContent = currentUser.credits;
+                document.getElementById('available-credits-display-2').textContent = currentUser.credits;
+                
+                // Disable submit button if no credits
+                document.getElementById('submit-uid-btn').disabled = currentUser.credits <= 0;
+            }
+        }
+        
+        // Update user stats
+        function updateUserStats() {
+            if (!currentUser) return;
+            
+            // Filter UIDs by current user
+            const userUIDs = allUIDs.filter(uid => uid.added_by === currentUser.username);
+            const activeUIDs = userUIDs.filter(uid => {
+                const expiryDate = new Date(uid.expiry_date);
+                const today = new Date();
+                return expiryDate >= today;
+            });
+            
+            document.getElementById('user-uid-count').textContent = userUIDs.length;
+            document.getElementById('user-active-uids').textContent = activeUIDs.length;
+        }
+        
+        // Update admin stats
+        function updateAdminStats() {
+            const totalUsers = Object.keys(allUsers).filter(username => allUsers[username].role === 'user').length;
+            const totalCredits = Object.values(allUsers).reduce((sum, user) => sum + user.credits, 0);
+            const activeUIDs = allUIDs.filter(uid => {
+                const expiryDate = new Date(uid.expiry_date);
+                const today = new Date();
+                return expiryDate >= today;
+            }).length;
+            
+            document.getElementById('total-users-count').textContent = totalUsers;
+            document.getElementById('total-uids-count').textContent = allUIDs.length;
+            document.getElementById('total-credits-count').textContent = totalCredits;
+            document.getElementById('active-uids-count').textContent = activeUIDs;
+        }
+        
+        // Handle adding UID
+        async function handleAddUID(e) {
+            e.preventDefault();
+            
+            if (!currentUser || currentUser.credits <= 0) {
+                showMessage('user-message', 'Insufficient credits!', 'error');
+                return;
+            }
+            
+            const uid = document.getElementById('uid').value;
+            const expiryDate = document.getElementById('expiry-date').value;
+            const comment = document.getElementById('comment').value;
+            
+            // Validate UID format (numeric)
+            if (!/^\d+$/.test(uid)) {
+                showMessage('user-message', 'UID must contain only numbers!', 'error');
+                return;
+            }
+            
+            // Check if UID already exists
+            if (allUIDs.some(item => item.uid === uid)) {
+                showMessage('user-message', 'UID already exists!', 'error');
+                return;
+            }
+            
+            // Create new UID entry
+            const today = new Date().toISOString().split('T')[0];
+            const newUID = {
+                uid: uid,
+                expiry_date: expiryDate,
+                comment: comment || "No comment",
+                added_date: today,
+                added_by: currentUser.username
+            };
+            
+            // Deduct credit
+            currentUser.credits--;
+            allUsers[currentUser.username].credits = currentUser.credits;
+            
+            // Add to UIDs array
+            allUIDs.push(newUID);
+            
+            // Save to storage
+            saveUsersToStorage();
+            saveUIDsToStorage();
+            
+            // Save to JSONBin
+            showMessage('user-message', 'Saving to JSONBin...', 'info');
+            const savedToJSONBin = await saveUIDsToJSONBin();
+            
+            // Update UI
+            updateUserCreditsDisplay();
+            loadUserUIDsTable();
+            updateUserStats();
+            
+            // Clear form
+            document.getElementById('add-uid-form').reset();
+            
+            // Show success message
+            if (savedToJSONBin) {
+                showMessage('user-message', 'UID added successfully and saved to JSONBin! 1 credit deducted.', 'success');
+            } else {
+                showMessage('user-message', 'UID added locally but could not save to JSONBin. 1 credit deducted.', 'warning');
+            }
+        }
+        
+        // Handle creating new user (admin only)
+        function handleCreateUser(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('new-username').value;
+            const password = document.getElementById('new-password').value;
+            const credits = parseInt(document.getElementById('initial-credits').value);
+            
+            // Check if user already exists
+            if (allUsers[username]) {
+                showMessage('admin-message', 'User already exists!', 'error');
+                return;
+            }
+            
+            // Create new user
+            allUsers[username] = {
+                password: password,
+                credits: credits,
+                role: 'user'
+            };
+            
+            // Save to storage
+            saveUsersToStorage();
+            
+            // Update admin table
+            loadAdminUsersTable();
+            updateAdminStats();
+            
+            // Clear form
+            document.getElementById('create-user-form').reset();
+            
+            // Show success message
+            showMessage('admin-message', `User ${username} created successfully with ${credits} credit(s)!`, 'success');
+        }
+        
+        // Load admin users table
+        function loadAdminUsersTable() {
+            const tbody = document.getElementById('users-table-body');
+            tbody.innerHTML = '';
+            
+            for (const username in allUsers) {
+                if (allUsers[username].role === 'user') {
+                    const user = allUsers[username];
+                    const row = document.createElement('tr');
+                    
+                    row.innerHTML = `
+                        <td><i class="fas fa-user" style="margin-right: 10px; color: var(--text-muted);"></i>${username}</td>
+                        <td><i class="fas fa-coins" style="margin-right: 10px; color: var(--warning);"></i>${user.credits}</td>
+                        <td><span class="status-badge status-active"><i class="fas fa-user"></i> ${user.role}</span></td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-secondary btn-small" onclick="editUserCredits('${username}')"><i class="fas fa-edit"></i> Edit Credits</button>
+                                <button class="btn-small" style="background: linear-gradient(135deg, rgba(255, 71, 87, 0.8), rgba(255, 107, 129, 0.6)); backdrop-filter: blur(10px);" onclick="deleteUser('${username}')"><i class="fas fa-trash"></i> Delete</button>
+                            </div>
+                        </td>
+                    `;
+                    
+                    tbody.appendChild(row);
+                }
+            }
+        }
+        
+        // Load all UIDs table with glassy effects
+        function loadAllUIDsTable() {
+            const tbody = document.getElementById('all-uids-body');
+            tbody.innerHTML = '';
+            
+            allUIDs.forEach((uidData, index) => {
+                const expiryDate = new Date(uidData.expiry_date);
+                const today = new Date();
+                const isExpired = expiryDate < today;
+                
+                const row = document.createElement('tr');
+                
+                row.innerHTML = `
+                    <td><div class="uid-cell">${uidData.uid}</div></td>
+                    <td><i class="fas fa-calendar-alt" style="margin-right: 10px; color: var(--text-muted);"></i>${uidData.expiry_date}</td>
+                    <td><i class="fas fa-comment" style="margin-right: 10px; color: var(--text-muted);"></i>${uidData.comment}</td>
+                    <td><i class="fas fa-calendar-plus" style="margin-right: 10px; color: var(--text-muted);"></i>${uidData.added_date}</td>
+                    <td><i class="fas fa-user" style="margin-right: 10px; color: var(--text-muted);"></i>${uidData.added_by}</td>
+                    <td><span class="status-badge ${isExpired ? 'status-expired' : 'status-active'}"><i class="fas fa-${isExpired ? 'times-circle' : 'check-circle'}"></i> ${isExpired ? 'Expired' : 'Active'}</span></td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn-small" style="background: linear-gradient(135deg, rgba(255, 71, 87, 0.8), rgba(255, 107, 129, 0.6)); backdrop-filter: blur(10px);" onclick="deleteUID(${index}, 'admin')"><i class="fas fa-trash"></i> Delete</button>
+                        </div>
+                    </td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+            
+            updateAdminStats();
+        }
+        
+        // Load user UIDs table with glassy effects
+        function loadUserUIDsTable() {
+            const tbody = document.getElementById('user-uids-body');
+            tbody.innerHTML = '';
+            
+            // Filter UIDs by current user
+            const userUIDs = allUIDs.filter(uid => uid.added_by === currentUser.username);
+            
+            userUIDs.forEach((uidData, index) => {
+                const expiryDate = new Date(uidData.expiry_date);
+                const today = new Date();
+                const isExpired = expiryDate < today;
+                
+                const row = document.createElement('tr');
+                
+                // Find the actual index in allUIDs array
+                const actualIndex = allUIDs.findIndex(uid => uid.uid === uidData.uid);
+                
+                row.innerHTML = `
+                    <td><div class="uid-cell">${uidData.uid}</div></td>
+                    <td><i class="fas fa-calendar-alt" style="margin-right: 10px; color: var(--text-muted);"></i>${uidData.expiry_date}</td>
+                    <td><i class="fas fa-comment" style="margin-right: 10px; color: var(--text-muted);"></i>${uidData.comment}</td>
+                    <td><i class="fas fa-calendar-plus" style="margin-right: 10px; color: var(--text-muted);"></i>${uidData.added_date}</td>
+                    <td><span class="status-badge ${isExpired ? 'status-expired' : 'status-active'}"><i class="fas fa-${isExpired ? 'times-circle' : 'check-circle'}"></i> ${isExpired ? 'Expired' : 'Active'}</span></td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn-small" style="background: linear-gradient(135deg, rgba(255, 71, 87, 0.8), rgba(255, 107, 129, 0.6)); backdrop-filter: blur(10px);" onclick="deleteUID(${actualIndex}, 'user')"><i class="fas fa-trash"></i> Delete</button>
+                        </div>
+                    </td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+            
+            updateUserStats();
+        }
+        
+        // Delete UID function
+        window.deleteUID = async function(index, context) {
+            if (index < 0 || index >= allUIDs.length) {
+                alert('Invalid UID index');
+                return;
+            }
+            
+            const uidToDelete = allUIDs[index];
+            
+            // Check permissions for user context
+            if (context === 'user' && uidToDelete.added_by !== currentUser.username) {
+                alert('You can only delete UIDs that you added!');
+                return;
+            }
+            
+            if (confirm(`Are you sure you want to delete UID: ${uidToDelete.uid}?`)) {
+                // Remove UID from array
+                allUIDs.splice(index, 1);
+                
+                // Save to localStorage
+                saveUIDsToStorage();
+                
+                // Save to JSONBin
+                showMessage(context === 'admin' ? 'admin-uids-message' : 'user-message', 'Deleting from JSONBin...', 'info');
+                const savedToJSONBin = await saveUIDsToJSONBin();
+                
+                // Update UI
+                if (context === 'admin') {
+                    loadAllUIDsTable();
+                } else {
+                    loadUserUIDsTable();
+                }
+                
+                // Show success message
+                if (savedToJSONBin) {
+                    showMessage(context === 'admin' ? 'admin-uids-message' : 'user-message', 'UID deleted successfully from JSONBin!', 'success');
+                } else {
+                    showMessage(context === 'admin' ? 'admin-uids-message' : 'user-message', 'UID deleted locally but could not update JSONBin.', 'warning');
+                }
+            }
+        };
+        
+        // Admin functions
+        window.editUserCredits = function(username) {
+            const newCredits = prompt(`Edit credits for ${username}:`, allUsers[username].credits);
+            
+            if (newCredits !== null && !isNaN(newCredits) && newCredits >= 0) {
+                allUsers[username].credits = parseInt(newCredits);
+                
+                // Update current user if they're the one being edited
+                if (currentUser && currentUser.username === username) {
+                    currentUser.credits = parseInt(newCredits);
+                    updateUserCreditsDisplay();
+                }
+                
+                saveUsersToStorage();
+                loadAdminUsersTable();
+                updateAdminStats();
+                
+                showMessage('admin-message', `Updated ${username}'s credits to ${newCredits}`, 'success');
+            }
+        };
+        
+        window.deleteUser = function(username) {
+            if (confirm(`Are you sure you want to delete user ${username}?`)) {
+                delete allUsers[username];
+                saveUsersToStorage();
+                loadAdminUsersTable();
+                updateAdminStats();
+                
+                showMessage('admin-message', `User ${username} deleted`, 'success');
+            }
+        };
+    </script>
+</body>
+</html>
